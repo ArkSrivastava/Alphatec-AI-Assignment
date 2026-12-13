@@ -41,10 +41,6 @@ using Alphatec's official website content.
 - [Technical Report](q1_website_assistant/REPORT.md)
 - [Evaluation Results](q1_website_assistant/evaluation.csv)
 
-## Q3 - Automatic Tone Matching
-
-Pending submission.
-
 ## Author
 
 Ark Srivastava
