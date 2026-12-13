@@ -1,0 +1,27 @@
+# Virtual environments
+venv/
+.venv/
+
+# API keys and secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Python cache
+__pycache__/
+*.pyc
+
+# macOS files
+.DS_Store
+
+# Private customer data
+**/enquiries.csv
+
+# Development backups
+retriever_v1.py
+REPORT_draft.md
+
+# IDE settings
+.vscode/
+.idea/

@@ -1,0 +1,12 @@
+# Q1 — Website Assistant | Technical Report
+**Ark Srivastava · 13 December 2026**
+
+**Approach.** I built a Python RAG assistant that respects robots.txt and waits at least one second between website requests. The crawl collected 652 pages and 116,111 words, producing 1,709 deduplicated 100-word chunks with 20-word overlap. I used all-MiniLM-L6-v2 on CPU to generate 384-dimensional embeddings stored in FAISS. Retrieval combines cosine similarity (65%) and TF-IDF (35%), with page prioritization and bounded page-context expansion. Groq GPT-OSS-20B generates grounded JSON responses with source numbers mapped to stored URLs. Query rewriting and a five-exchange history support follow-ups. A Streamlit UI and a native function-calling enquiry tool complete the prototype.
+
+**Alternatives rejected.** Semantic-only retrieval missed company facts and brand pages during initial testing. Hybrid ranking and page preferences improved retrieval. A small embedding model and local FAISS index avoided GPU requirements and hosted vector storage. Direct REST requests and Python state management kept the code lightweight without orchestration frameworks.
+
+**Results.** All 20 questions ran successfully and were manually graded against expected evidence and citations. Overall accuracy was **85% (17/20)**: 12/15 answerable questions (80%) and 5/5 unsupported or adversarial questions (100%). Three answers were marked incorrect under strict citation-grounding criteria. Separate tests demonstrated a five-turn conversation, invalid-email rejection, confirmation and successful local CSV storage. The Streamlit interface was also demonstrated.
+
+**Known failures.** Q9 cited an article that did not establish all five distribution partnerships; Q10 cited a page that did not support the specific turntable types; Q13 incorrectly characterized signage systems as audio solutions. Earlier tests also exposed brand-count and classification errors, ambiguous enquiry routing and inconsistent website figures. Groq reported an 8,000-token/minute limit; bounded retries mitigate temporary HTTP 429 errors. Valid URLs do not guarantee supported claims, and the limited security tests do not establish jailbreak immunity.
+
+**Next steps.** Extract structured brand metadata, improve evidence matching and intent detection, and test on a larger independent question set. For production, replace local CSV storage with secure, access-controlled enquiry management.
