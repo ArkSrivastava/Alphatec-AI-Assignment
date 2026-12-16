@@ -1,0 +1,21 @@
+cat > q3_tone_matching/.gitignore <<'EOF'
+venv/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+.env
+.env.*
+!.env.example
+
+data/raw/
+data/processed/*
+!data/processed/train.npz
+!data/processed/test.npz
+
+restored.wav
+outputs/restored*.wav
+
+.github/modernize/
+EOF
