@@ -1,66 +1,54 @@
-arksrivastava@Arks-MacBook-Air Alphatec-AI-Assignment % cd ~/Desktop/Alphatec-AI-Assignment
-arksrivastava@Arks-MacBook-Air Alphatec-AI-Assignment % git add README.md q3_tone_matching/
-arksrivastava@Arks-MacBook-Air Alphatec-AI-Assignment % git status
-On branch main
-Your branch is up to date with 'origin/main'.
+# Alphatec AI Technical Assignment
 
-Changes to be committed:
-  (use "git restore --staged <file>..." to unstage)
-        new file:   q3_tone_matching/.gitignore
-        new file:   q3_tone_matching/README.md
-        new file:   q3_tone_matching/REPORT.md
-        new file:   q3_tone_matching/data/source_manifest.csv
-        new file:   q3_tone_matching/download_data.py
-        new file:   q3_tone_matching/equalizer.py
-        new file:   q3_tone_matching/evaluate.py
-        new file:   q3_tone_matching/evaluation.csv
-        new file:   q3_tone_matching/features.py
-        new file:   q3_tone_matching/generate_dataset.py
-        new file:   q3_tone_matching/match_eq.py
-        new file:   q3_tone_matching/models/eq_model.joblib
-        new file:   q3_tone_matching/outputs/clean.wav
-        new file:   q3_tone_matching/outputs/equalized.wav
-        new file:   q3_tone_matching/outputs/restored.wav
-        new file:   q3_tone_matching/outputs/restored_ml.wav
-        new file:   q3_tone_matching/outputs/restored_reference.wav
-        new file:   q3_tone_matching/plots/eq_example_1.png
-        new file:   q3_tone_matching/plots/eq_example_2.png
-        new file:   q3_tone_matching/plots/eq_example_3.png
-        new file:   q3_tone_matching/plots/per_band_mae.png
-        new file:   q3_tone_matching/reference_match.py
-        new file:   q3_tone_matching/requirements.txt
-        new file:   q3_tone_matching/restored.wav
-        new file:   q3_tone_matching/train_model.py
+This repository contains my solutions to two questions from the Alphatec Audio Video Pvt. Ltd. AI technical assignment.
 
-Untracked files:
-  (use "git add <file>..." to include in what will be committed)
-        q3_tone_matching.zip
+Both projects are implemented in Python and designed to run on a regular laptop without a dedicated GPU.
 
-arksrivastava@Arks-MacBook-Air Alphatec-AI-Assignment % git --no-pager diff --cached --name-only
-q3_tone_matching/.gitignore
-q3_tone_matching/README.md
-q3_tone_matching/REPORT.md
-q3_tone_matching/data/source_manifest.csv
-q3_tone_matching/download_data.py
-q3_tone_matching/equalizer.py
-q3_tone_matching/evaluate.py
-q3_tone_matching/evaluation.csv
-q3_tone_matching/features.py
-q3_tone_matching/generate_dataset.py
-q3_tone_matching/match_eq.py
-q3_tone_matching/models/eq_model.joblib
-q3_tone_matching/outputs/clean.wav
-q3_tone_matching/outputs/equalized.wav
-q3_tone_matching/outputs/restored.wav
-q3_tone_matching/outputs/restored_ml.wav
-q3_tone_matching/outputs/restored_reference.wav
-q3_tone_matching/plots/eq_example_1.png
-q3_tone_matching/plots/eq_example_2.png
-q3_tone_matching/plots/eq_example_3.png
-q3_tone_matching/plots/per_band_mae.png
-q3_tone_matching/reference_match.py
-q3_tone_matching/requirements.txt
-q3_tone_matching/restored.wav
-q3_tone_matching/train_model.py
-arksrivastava@Arks-MacBook-Air Alphatec-AI-Assignment % git grep --cached -l 'gsk_'
-arksrivastava@Arks-MacBook-Air Alphatec-AI-Assignment % 
+## Projects
+
+| Question | Project | Status |
+| --- | --- | --- |
+| Q1 | Website Assistant | Completed |
+| Q3 | Automatic Tone Matching | Completed |
+
+## Q1 - Website Assistant
+
+A retrieval-augmented generation (RAG) chatbot that answers questions about Alphatec using information collected from its official website.
+
+### Features
+
+- Website crawling and text preprocessing
+- Sentence Transformer embeddings and FAISS vector search
+- Hybrid semantic and keyword retrieval
+- Groq LLM integration with source citations
+- Conversation history and follow-up questions
+- Local demo enquiry registration using an AI agent
+- Streamlit web interface
+- Handling of unsupported and adversarial questions
+
+### Technologies Used
+
+Python, BeautifulSoup, Sentence Transformers, FAISS, scikit-learn, Groq API and Streamlit.
+
+### Evaluation Results
+
+| Metric | Result |
+| --- | --- |
+| Website pages collected | 652 |
+| Text chunks | 1,709 |
+| Embedding dimensions | 384 |
+| Evaluation questions | 20 |
+| Overall manually graded accuracy | 85% (17/20) |
+| Unsupported/adversarial questions | 100% (5/5) |
+
+### Project Links
+
+- [Project README](q1_website_assistant/README.md)
+- [Technical Report](q1_website_assistant/REPORT.md)
+- [Evaluation Results](q1_website_assistant/evaluation.csv)
+
+## Q3 - Automatic Tone Matching
+
+An audio processing tool that estimates the ten equalizer gains applied to an audio recording and attempts to restore its original tone by applying the inverse EQ.
+
+###
