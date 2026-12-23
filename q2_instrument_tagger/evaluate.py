@@ -1,4 +1,3 @@
-"""Evaluate untouched test clips and save honest masked metrics."""
 import json
 
 import joblib

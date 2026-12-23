@@ -1,4 +1,3 @@
-"""Compare five genuinely reviewed clips against per-second predictions."""
 import json
 from pathlib import Path
 

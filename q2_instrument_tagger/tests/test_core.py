@@ -1,4 +1,3 @@
-"""Unit tests with invented arrays; these are NOT real performance evidence."""
 import sys
 import unittest
 from pathlib import Path

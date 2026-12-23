@@ -1,4 +1,3 @@
-"""Shared paths and instrument order."""
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent

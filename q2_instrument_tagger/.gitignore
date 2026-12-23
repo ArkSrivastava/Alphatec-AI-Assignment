@@ -28,7 +28,3 @@ outputs/
 *.zip
 *.tgz
 *.tmp
-
-# Development-only scripts
-generate_controlled_clips.py
-write_report.py

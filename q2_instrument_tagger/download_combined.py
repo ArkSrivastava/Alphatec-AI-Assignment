@@ -89,7 +89,6 @@ def download_openmic():
 
     print("\nPreviously downloaded OpenMIC clips:", len(known))
 
-    # Avoid reconnecting if OpenMIC is already complete
     if len(known) >= 1200:
 
         print("OpenMIC dataset is already complete.")
@@ -231,11 +230,6 @@ def download_openmic():
         dict(zip(INSTRUMENTS, counts.tolist()))
     )
 
-
-# --------------------------------------------------
-# Connect to IRMAS remote ZIP with automatic retries
-# --------------------------------------------------
-
 def connect_irmas():
 
     import requests
@@ -293,10 +287,6 @@ def connect_irmas():
 
             time.sleep(RETRY_DELAY)
 
-
-# --------------------------------------------------
-# Download a single IRMAS audio file
-# --------------------------------------------------
 
 def download_irmas_file(archive, member, path):
 
