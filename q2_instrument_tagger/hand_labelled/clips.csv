@@ -1,0 +1,6 @@
+clip_id,path,source_license,reviewed,no_target_instruments
+control1,hand_labelled/controlled_audio/control1.wav,Original MIDI-note arrangement; TimGM6mb soundfont GPL-2; local evaluation only,yes,no
+control2,hand_labelled/controlled_audio/control2.wav,Original MIDI-note arrangement; TimGM6mb soundfont GPL-2; local evaluation only,yes,no
+control3,hand_labelled/controlled_audio/control3.wav,Original MIDI-note arrangement; TimGM6mb soundfont GPL-2; local evaluation only,yes,no
+control4,hand_labelled/controlled_audio/control4.wav,Original MIDI-note arrangement; TimGM6mb soundfont GPL-2; local evaluation only,yes,no
+control5,hand_labelled/controlled_audio/control5.wav,Original MIDI-note arrangement; TimGM6mb soundfont GPL-2; local evaluation only,yes,no

@@ -1,0 +1,13 @@
+setuptools==80.9.0
+tensorflow==2.16.2
+tensorflow-hub==0.16.1
+tf-keras==2.16.0
+numpy==1.26.4
+scipy==1.13.1
+soundfile==0.13.1
+scikit-learn==1.5.2
+matplotlib==3.9.2
+pandas==2.2.3
+joblib==1.4.2
+requests==2.32.5
+certifi==2026.11.20

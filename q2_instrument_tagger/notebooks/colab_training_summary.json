@@ -1,0 +1,30 @@
+{
+  "architecture": "logistic",
+  "validation_macro_f1": {
+    "logistic": 0.8893216086431641,
+    "mlp": 0.8830024984757903
+  },
+  "training_seconds": 14.635757248000004,
+  "train_clips": 1302,
+  "val_clips": 299,
+  "thresholds": {
+    "singing_voice": 0.5,
+    "drums": 0.28,
+    "bass": 0.42,
+    "acoustic_guitar": 0.48,
+    "electric_guitar": 0.56,
+    "piano": 0.5,
+    "violin": 0.5,
+    "saxophone": 0.78
+  },
+  "logistic_C": {
+    "singing_voice": 0.01,
+    "drums": 0.1,
+    "bass": 0.01,
+    "acoustic_guitar": 0.01,
+    "electric_guitar": 0.01,
+    "piano": 0.01,
+    "violin": 0.01,
+    "saxophone": 0.01
+  }
+}

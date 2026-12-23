@@ -1,0 +1,10 @@
+{
+  "singing_voice": 0.5,
+  "drums": 0.28,
+  "bass": 0.42,
+  "acoustic_guitar": 0.48,
+  "electric_guitar": 0.56,
+  "piano": 0.5,
+  "violin": 0.5,
+  "saxophone": 0.78
+}

@@ -1,0 +1,34 @@
+# Python environment and cache
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# macOS
+.DS_Store
+
+# Local datasets and caches
+data/raw/
+data/processed/
+models/yamnet_cache/
+
+# Local audio recordings
+hand_labelled/**/*.wav
+hand_labelled/**/*.mp3
+hand_labelled/controlled_audio/
+hand_labelled/instrument_examples/
+
+# Temporary outputs
+outputs/
+*.zip
+*.tgz
+*.tmp
+
+# Development-only scripts
+generate_controlled_clips.py
+write_report.py

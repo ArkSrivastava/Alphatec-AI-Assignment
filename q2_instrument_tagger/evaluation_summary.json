@@ -1,0 +1,20 @@
+{
+  "test_clips": 399,
+  "macro_f1": 0.8360252664741317,
+  "macro_precision": 0.7857286056231384,
+  "macro_recall": 0.9090617011540334,
+  "source_counts": {
+    "irmas": 161,
+    "openmic": 238
+  },
+  "top_false_positive_pair": [
+    "drums",
+    "electric_guitar"
+  ],
+  "pair_count": 11,
+  "pair_opportunities": 48,
+  "guitar_acoustic_to_electric": 1,
+  "guitar_electric_to_acoustic": 3,
+  "guitar_acoustic_to_electric_opportunities": 26,
+  "guitar_electric_to_acoustic_opportunities": 31
+}

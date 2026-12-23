@@ -1,0 +1,5 @@
+The most frequent directional confusion occurred between drums and electric guitar. Electric guitar was incorrectly predicted in 11 eligible test clips where drums were present and electric guitar was labelled absent.
+
+A possible explanation is that drums and distorted electric guitars can share strong transients and broadband frequency characteristics, particularly in dense musical mixtures.
+
+This explanation is a hypothesis based on the observed errors rather than a confirmed acoustic cause. Incomplete dataset annotations may also contribute to these errors.

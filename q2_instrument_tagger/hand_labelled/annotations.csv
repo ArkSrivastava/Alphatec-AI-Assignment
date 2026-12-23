@@ -1,0 +1,12 @@
+clip_id,instrument,start_sec,end_sec
+control1,piano,0,15
+control1,drums,5,15
+control2,acoustic_guitar,0,20
+control2,bass,5,15
+control3,electric_guitar,0,10
+control3,drums,5,15
+control4,violin,0,15
+control4,piano,5,20
+control5,drums,0,30
+control5,saxophone,5,25
+control5,bass,10,25
