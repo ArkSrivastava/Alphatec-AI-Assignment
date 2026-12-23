@@ -24,8 +24,9 @@ TRAIN_COUNT = 50
 TEST_COUNT = 10
 RANDOM_SEED = 42
 
-DATA_DIR = Path("data/raw")
-MANIFEST_FILE = Path("data/source_manifest.csv")
+BASE_DIR = Path(__file__).resolve().parent
+DATA_DIR = BASE_DIR / "data/raw"
+MANIFEST_FILE = BASE_DIR / "data/source_manifest.csv"
 
 session = requests.Session()
 random.seed(RANDOM_SEED)
@@ -159,7 +160,7 @@ def download_track(track, split):
         "original_sample_rate": original_sr,
         "sample_rate": SAMPLE_RATE,
         "duration": DURATION,
-        "file_path": str(output_path)
+        "file_path": str(output_path.relative_to(BASE_DIR))
     }
 
 

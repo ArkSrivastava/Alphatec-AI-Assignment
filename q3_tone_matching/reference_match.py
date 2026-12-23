@@ -1,10 +1,12 @@
+from pathlib import Path
+
 import numpy as np
 from equalizer import BAND_FREQUENCIES, eq_curve
 from features import average_spectrum
 
 
 # Fit the ten EQ settings to the ratio of average power spectra.
-def estimate_reference(clean, equalized, sample_rate):
+def estimate_reference(clean, equalized, sample_rate, ignore_overall_gain=False, return_offset=False):
     f, original_power = average_spectrum(clean, sample_rate)
     f2, modified_power = average_spectrum(equalized, sample_rate)
     if not np.array_equal(f, f2):
@@ -31,14 +33,19 @@ def estimate_reference(clean, equalized, sample_rate):
     gains = np.linalg.lstsq(
         basis * weights[:, None], ratio_db * weights, rcond=None
     )[0]
-    # This is the gain range specified by the assignment.
-    return np.clip(gains, -12, 12)
+    # An unknown recording volume change cannot be separated from uniform EQ.
+    offset = float(np.median(gains))
+    if ignore_overall_gain:
+        gains = gains - offset
+    gains = np.clip(gains, -12, 12)
+    return (gains, offset) if return_offset else gains
 
 
 if __name__ == '__main__':
     import soundfile as sf
-    clean, sr = sf.read('outputs/clean.wav')
-    modified, sr2 = sf.read('outputs/equalized.wav')
+    base_dir = Path(__file__).resolve().parent
+    clean, sr = sf.read(base_dir / 'outputs/clean.wav')
+    modified, sr2 = sf.read(base_dir / 'outputs/equalized.wav')
     if sr != sr2 or len(clean) != len(modified):
         raise ValueError('Demo files must have matching lengths and sample rates.')
     predicted = estimate_reference(clean, modified, sr)

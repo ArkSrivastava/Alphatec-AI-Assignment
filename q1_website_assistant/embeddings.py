@@ -6,6 +6,7 @@ os.environ["OMP_NUM_THREADS"] = "1"
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 os.environ["VECLIB_MAXIMUM_THREADS"] = "1"
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -20,8 +21,10 @@ faiss.omp_set_num_threads(1)
 
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 
-CHUNKS_FILE = Path("data/chunks.json")
-INDEX_FILE = Path("vector_store/index.faiss")
+BASE_DIR = Path(__file__).resolve().parent
+CHUNKS_FILE = BASE_DIR / "data/chunks.json"
+INDEX_FILE = BASE_DIR / "vector_store/index.faiss"
+FINGERPRINT_FILE = INDEX_FILE.with_suffix(".sha256")
 
 
 def build_index():
@@ -82,6 +85,7 @@ def build_index():
     )
 
     faiss.write_index(index, str(INDEX_FILE))
+    FINGERPRINT_FILE.write_text(hashlib.sha256(CHUNKS_FILE.read_bytes()).hexdigest() + "\n", encoding="utf-8")
 
     print("\nVector index created successfully!")
     print(f"Total chunks: {len(chunks)}")

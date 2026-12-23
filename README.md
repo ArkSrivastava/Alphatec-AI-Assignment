@@ -1,100 +1,77 @@
 # Alphatec AI Technical Assignment
 
-This repository contains my solutions to all three questions
-from the Alphatec Audio Video Pvt. Ltd. AI Technical Assignment.
+**Ark Srivastava | B.Tech CSE (AI & ML), Galgotias University**
 
-The projects are implemented in Python and designed to run
-on a regular laptop without requiring a dedicated GPU.
+Solutions to all three questions, implemented in Python for CPU execution on a regular laptop. The projects are independent and use separate virtual environments.
 
-## Projects
+| Question | Project | Primary approach |
+|---|---|---|
+| Q1 | Website Assistant | RAG, hybrid retrieval and an LLM tool-calling agent |
+| Q2 | Instrument Activity Tagger | Transfer learning with frozen YAMNet embeddings and masked multi-label classifiers |
+| Q3 | Automatic Tone Matching | Digital signal processing and Ridge Regression |
 
-| Question | Project |
-|---|---|
-| Q1 | Website Assistant |
-| Q2 | Instrument Activity Tagger |
-| Q3 | Automatic Tone Matching |
+## Q1 — Website Assistant
 
-## Q1 - Website Assistant
+Answers questions from Alphatec's public website with citations, handles follow-up questions, and supports fictional local enquiry registration after user confirmation. Includes a command-line interface and Streamlit UI.
 
-A Retrieval-Augmented Generation (RAG) chatbot that answers
-questions about Alphatec using information collected from
-its official website.
+- 652 crawled pages, 144 retained after cleaning, 1,070 chunks, 384-dimensional MiniLM embeddings.
+- Hybrid FAISS cosine and TF-IDF retrieval with reciprocal rank fusion; Groq GPT-OSS-20B for grounded answers and model-selected enquiry tools.
+- Updated manually graded evaluation: **20/20 (100%)**, versus 17/20 (85%) originally.
+- Hit@3/5: 15/15; MRR@5: 0.967. Nine regression tests passed.
+- Five-turn conversation, six supplemental adversarial examples and local enquiry consent test passed on the reviewed examples.
 
-### Technologies
+These metrics describe a small evaluation set, not a guarantee of factual accuracy or security on all queries.
 
-Python, BeautifulSoup, Sentence Transformers, FAISS,
-Groq API and Streamlit.
+**Links:** [Setup and usage](q1_website_assistant/README.md) · [Technical report](q1_website_assistant/REPORT.md) · [Evaluation](q1_website_assistant/evaluation.csv)
 
-### Results
+## Q2 — Instrument Activity Tagger
 
-- Website pages collected: 652
-- Text chunks: 1,709
-- Evaluation accuracy: 85% (17/20)
-- Unsupported and adversarial question handling: 100% (5/5)
+Detects singing voice, drums, bass, acoustic guitar, electric guitar, piano, violin and saxophone, with estimated time intervals. Reuses YAMNet audio embeddings and compares Logistic Regression with a small multilayer perceptron. Unknown labels are masked rather than treated as negatives.
 
-### Project Links
+| Metric | Result |
+|---|---:|
+| Selected source clips | 2,000 |
+| Train / validation / held-out | 1,302 / 299 / 399 |
+| Selected classifier | Logistic Regression |
+| Validation macro-F1 | 0.8893 |
+| Held-out macro-precision | 0.786 |
+| Held-out macro-recall | 0.909 |
+| Held-out macro-F1 | 0.836 |
+| Five controlled, reviewed clips — timeline micro-F1 (mean per clip) | 0.607 |
+| Mean active interval IoU | 0.449 |
+| Colab comparison/training | 14.64 s |
 
-- [README](q1_website_assistant/README.md)
-- [Technical Report](q1_website_assistant/REPORT.md)
-- [Evaluation Results](q1_website_assistant/evaluation.csv)
+Clip-level weak labels and synthesized listening examples limit the strength of the timeline evaluation. The controlled examples are not a natural-music strongly labelled benchmark. Follow Q2's README to prepare licensed source data, regenerate embeddings and train the classifier if local artifacts are absent.
 
-## Q2 - Instrument Activity Tagger
+**Links:** [Setup and usage](q2_instrument_tagger/README.md) · [Technical report](q2_instrument_tagger/REPORT.md) · [Evaluation](q2_instrument_tagger/evaluation.csv) · [Timeline results](q2_instrument_tagger/hand_labelled/comparison_report.md)
 
-A multi-label audio classification system using frozen
-YAMNet embeddings and Logistic Regression to detect eight
-musical instruments and estimate their activity intervals.
+## Q3 — Automatic Tone Matching
 
-### Technologies
+Estimates a ten-band EQ from audio with or without a clean reference and applies an inverse correction. Includes a five-filter parametric approximation and a separate cascaded-biquad stress test.
 
-Python, TensorFlow, YAMNet, NumPy, SciPy and Scikit-learn.
+| Metric | Result |
+|---|---:|
+| Source audio | 60 recordings / 30 minutes |
+| Train / held-out examples | 3,000 / 500 |
+| Selected model | Mean-centered Ridge Regression (alpha 500) |
+| Zero-gain baseline MAE | 6.1085 dB |
+| No-reference MAE | 4.3236 dB |
+| Reference MAE | 0.0029 dB |
+| ML improvement over baseline | 29.22% |
+| Five-filter curve-fit MAE / RMSE | 0.9019 / 1.4497 dB |
+| Biquad stress-test ML / reference MAE | 4.3438 / 1.2267 dB |
+| Model comparison and training (MacBook Air M1) | 14.80 s |
 
-### Results
+Reference results are near-exact only for the matched synthetic EQ family. The no-reference model cannot guarantee restoration of the original sound. Q3 Colab verification was attempted but blocked by a runtime endpoint error; local training, evaluation and demonstration were completed.
 
-- Dataset: 2,000 audio clips
-- Held-out test dataset: 399 clips
-- Macro F1-score: 83.60%
-- Google Colab classifier training: 14.64 seconds
-- 30-second CPU inference: 9.48 seconds
+**Links:** [Setup and usage](q3_tone_matching/README.md) · [Technical report](q3_tone_matching/REPORT.md) · [Evaluation](q3_tone_matching/evaluation.csv) · [Plots](q3_tone_matching/plots/)
 
-Timeline testing was performed using five controlled synthetic
-recordings. Independent natural-music annotation remains a
-limitation. Trained classifier delivery is subject to applicable
-dataset permissions.
+## Running the projects
 
-### Project Links
+Use Python 3.12, create and activate a separate virtual environment in each project folder, and install its own `requirements.txt`. See each project README for dataset preparation, training and evaluation commands.
 
-- [README](q2_instrument_tagger/README.md)
-- [Technical Report](q2_instrument_tagger/REPORT.md)
-- [Evaluation Results](q2_instrument_tagger/evaluation.csv)
+- Q1 requires an individual Groq API key configured in a private local `.env`; never commit credentials or enquiry records. Run `python -X faulthandler chatbot.py` or `python -X faulthandler -m streamlit run app.py`.
+- Q2 uses pretrained YAMNet and local CPU classifiers. It requires initial model/dataset downloads and local trained artifacts for inference.
+- Q3 uses local numerical/audio-processing libraries, no API key. Run `python match_eq.py outputs/equalized.wav --reference outputs/clean.wav` after setup.
 
-## Q3 - Automatic Tone Matching
-
-An audio processing tool that estimates ten-band equalizer
-settings and attempts to restore the original audio tone.
-
-### Technologies
-
-Python, NumPy, SciPy, Digital Signal Processing and
-Scikit-learn.
-
-### Results
-
-- Training examples: 3,000
-- Held-out test examples: 500
-- Zero baseline MAE: 6.1085 dB
-- Machine learning MAE: 4.3268 dB
-- Reference matching MAE: 0.0029 dB
-
-### Project Links
-
-- [README](q3_tone_matching/README.md)
-- [Technical Report](q3_tone_matching/REPORT.md)
-- [Evaluation Results](q3_tone_matching/evaluation.csv)
-
-## Author
-
-**Ark Srivastava**
-
-B.Tech Computer Science and Engineering (AI & ML)
-
-Galgotias University
+Each project contains its own technical report, evaluation outputs and reproducibility instructions.

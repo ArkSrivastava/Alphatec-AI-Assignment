@@ -37,3 +37,15 @@ def extract_features(audio, sample_rate):
             energy = np.interp(np.sqrt(low * high), frequencies, power)
         features.append(10 * np.log10(max(energy, 1e-15)))
     return np.asarray(features, dtype=np.float32)
+
+
+# Transform existing raw log-power features without changing the NPZ dataset.
+# Subtracting each row's mean removes an overall volume offset.
+def center_features(X):
+    X = np.asarray(X)
+    return X - X.mean(axis=1, keepdims=True)
+
+
+def centered_with_differences(X):
+    centered = center_features(X)
+    return np.column_stack((centered, np.diff(centered, axis=1)))

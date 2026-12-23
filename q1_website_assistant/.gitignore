@@ -1,19 +1,11 @@
-# Virtual environment
 venv/
 .venv/
-
-# API keys
 .env
-
-# Python cache
+.env.*
+!.env.example
 __pycache__/
 *.pyc
-
-# macOS files
 .DS_Store
-
-# Private customer data
 data/enquiries.csv
-
-# Streamlit secrets
 .streamlit/secrets.toml
+*.zip

@@ -7,8 +7,9 @@ from equalizer import apply_eq
 from features import extract_features, SAMPLE_RATE
 from reference_match import estimate_reference
 
-MANIFEST = Path('data/source_manifest.csv')
-OUTPUT = Path('data/processed')
+BASE_DIR = Path(__file__).resolve().parent
+MANIFEST = BASE_DIR / 'data/source_manifest.csv'
+OUTPUT = BASE_DIR / 'data/processed'
 CLIP_SECONDS = 3
 SEED = 42
 
@@ -35,7 +36,7 @@ def generate_split(records, split, variations, seed):
     clip_samples = CLIP_SECONDS * SAMPLE_RATE
 
     for i, (_, row) in enumerate(records.iterrows(), 1):
-        audio, sr = sf.read(row['file_path'], dtype='float64')
+        audio, sr = sf.read(BASE_DIR / row['file_path'], dtype='float64')
         if sr != SAMPLE_RATE or audio.ndim != 1 or len(audio) != 30 * sr:
             raise ValueError(f"Unexpected audio format: {row['file_path']}")
         if not np.all(np.isfinite(audio)):

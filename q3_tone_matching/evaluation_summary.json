@@ -1,0 +1,26 @@
+{
+  "test_examples": 500,
+  "baseline_mae_db": 6.108499526977539,
+  "model_mae_db": 4.323554515838623,
+  "reference_mae_db": 0.0029182180296629667,
+  "worst_bands": [
+    {
+      "frequency_hz": 62.5,
+      "mae_db": 5.002879619598389
+    },
+    {
+      "frequency_hz": 125.0,
+      "mae_db": 4.890695571899414
+    },
+    {
+      "frequency_hz": 16000.0,
+      "mae_db": 4.575221538543701
+    }
+  ],
+  "parametric_curves": 50,
+  "parametric_mean_mae_db": 0.9018982874930387,
+  "parametric_mean_rmse_db": 1.449737441297052,
+  "biquad_trials": 50,
+  "biquad_ml_mae_db": 4.343810328175146,
+  "biquad_reference_mae_db": 1.2267284190580612
+}

@@ -5,6 +5,8 @@ import soundfile as sf
 from scipy.fft import rfft, irfft, rfftfreq
 
 
+BASE_DIR = Path(__file__).resolve().parent
+
 BAND_FREQUENCIES = np.array([
     31.25, 62.5, 125, 250, 500,
     1000, 2000, 4000, 8000, 16000
@@ -48,13 +50,14 @@ def apply_eq(audio, sample_rate, gains_db):
     return equalized
 
 
-# Test the EQ using one real three-second training clip.
+# Test the EQ using one held-out three-second clip.
 def main():
-    tracks = sorted(Path("data/raw/train").glob("*.wav"))
-    if not tracks:
-        raise FileNotFoundError("No training audio found. Run download_data.py first.")
+    # Track 148096 is a CC-BY 4.0 held-out recording in our source manifest.
+    track = BASE_DIR / "data/raw/test/148096.wav"
+    if not track.exists():
+        raise FileNotFoundError("Restore held-out demo track 148096 from the manifest.")
 
-    audio, sr = sf.read(tracks[0], dtype="float64")
+    audio, sr = sf.read(track, dtype="float64")
     clean = audio[:3 * sr]
     gains = np.array([6, 8, 4, 2, -3, -5, -2, 4, 6, -4])
 
@@ -70,13 +73,13 @@ def main():
     peak = max(np.max(np.abs(x)) for x in (clean, equalized, restored))
     scale = min(1.0, 0.95 / max(peak, 1e-12))
 
-    output = Path("outputs")
+    output = BASE_DIR / "outputs"
     output.mkdir(exist_ok=True)
     sf.write(output / "clean.wav", clean * scale, sr, subtype="PCM_24")
     sf.write(output / "equalized.wav", equalized * scale, sr, subtype="PCM_24")
     sf.write(output / "restored.wav", restored * scale, sr, subtype="PCM_24")
 
-    print("Source:", tracks[0])
+    print("Source:", track)
     print("Sample rate:", sr)
     print("Duration:", len(clean) / sr, "seconds")
     print("\nApplied EQ gains:")

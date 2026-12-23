@@ -1,92 +1,112 @@
 # Alphatec AI Website Assistant
 
-A local retrieval-augmented generation (RAG) chatbot for the Alphatec AI technical assignment. It answers questions using a scraped website snapshot, returns source URLs, supports follow-up questions, and can register a demo customer enquiry using a Groq function call. This is a prototype, not an official Alphatec service.
+Local RAG chatbot for the Alphatec assignment. It answers from a public website snapshot with citations, supports follow-ups, and uses native Groq function calls for a fictional local enquiry. This is a demonstration, not an official company service.
 
-## Setup
+## Data and reproducibility
 
-Use Python 3.12 and run commands from `q1_website_assistant/`.
+The repository should include the refreshed website snapshot, cleaned chunks,
+FAISS index and its SHA-256 fingerprint. If rebuilding these artifacts, run
+the following from the Q1 directory after installing dependencies:
+
+```bash
+python crawler.py --refresh-core
+python preprocess.py
+python -X faulthandler embeddings.py
+```
+
+The core refresh updates eight official pages while retaining the other
+pages in the existing snapshot. For a new snapshot, first run the full crawler.
+Rebuild preprocessing and embeddings together. Never reuse an index with a
+different chunk file; the generated index.sha256 checks their consistency.
+
+## Fresh installation
+
+Python 3.12 recommended:
 
 ```bash
 python3 -m venv venv
 source venv/bin/activate
+# On Linux/WSL, optionally install CPU-only PyTorch first:
+# python -m pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r requirements.txt
 python -m pip check
 cp .env.example .env
 ```
 
-On Windows, activate the environment using `venv\Scripts\activate` instead. Obtain a Groq API key from https://console.groq.com/keys and enter it in `.env`:
-
-```env
-GROQ_API_KEY=your_own_key
-GROQ_MODEL=openai/gpt-oss-20b
-```
-
-Keep the actual key private. The included `data/pages.json`, `data/chunks.json` and `vector_store/index.faiss` are intended to avoid a fresh crawl during review. The first run may download the MiniLM model. Internet access is needed for Groq and the initial model download.
+On Windows activate with `venv\Scripts\activate`. Obtain your private Groq key at https://console.groq.com/keys and edit .env locally. Do not share it. Default model is `openai/gpt-oss-20b`. Internet is needed for initial MiniLM download and Groq requests. Use the included rebuilt data and index in your final repository; otherwise rebuild as described above. For a full fresh crawl run `python crawler.py --sitemap` (optional sitemap discovery) or `python crawler.py` before rebuilding. The crawler checks robots.txt and waits at least one second between requests; redirects stay same-site and undergo the same checks.
 
 ## Run
 
-Terminal chat:
-
 ```bash
 python -X faulthandler chatbot.py
-```
-
-Web interface:
-
-```bash
+# Or start the web UI:
 python -X faulthandler -m streamlit run app.py
 ```
 
-Open http://localhost:8501. Ask about the founding year, brands or AV solutions and inspect the cited source links. For a follow-up test, ask about Audio-Technica, then ask when it was established and what products it manufactures.
+Open http://localhost:8501. Paths are relative to the source directory, so the chatbot can also be launched from the repository root. In the CLI, enter clear to reset the conversation or exit to stop.
 
-To test the agent, type `register an enquiry` and supply fictional name, email and requirements. Type `yes` to save or `no` to cancel. Confirmed enquiries are stored in `data/enquiries.csv` and are not sent to Alphatec. In the terminal, type `clear` to reset the conversation and `exit` to quit.
+Enquiry demo: try `Please get in touch. I am Demo User, demo@example.com, Need microphones for a hall`. The LLM requests missing information or calls review_enquiry with the three actual field values. Python displays the review and writes a CSV row only if the user explicitly enters yes and the LLM calls save_enquiry with the same verified fields. Collection exposes only review_enquiry; confirmation exposes only save_enquiry, with its argument schema constrained to the exact reviewed values. Enter no/cancel to stop. Use fictional details only: conversation information is processed by Groq, while confirmed records are stored locally in data/enquiries.csv and not sent to Alphatec. Do not commit this file.
 
-## Rebuild the knowledge base (optional)
+## Debugging
 
-```bash
-python crawler.py
-python preprocess.py
-python -X faulthandler embeddings.py
-```
-
-The crawler respects robots.txt and delays requests by at least one second. A complete crawl can take longer than the setup target, so the supplied data and index should normally be reused.
+Set `Q1_DEBUG=1` before launching the CLI to inspect retrieval and evidence validation locally.
 
 ## Evaluation
 
 ```bash
-python -X faulthandler evaluate.py
+python evaluate.py --self-test
+python -X faulthandler evaluate.py --retrieval
+python -X faulthandler evaluate.py --fresh
 python evaluate.py --review
+python -X faulthandler evaluate.py --extras
 ```
 
-The first command runs 15 answerable and 5 unsupported/adversarial questions and writes actual answers and cited URLs to `evaluation.csv`. The second command supports manual correct/incorrect grading against the scraped website evidence. Failed requests can be retried by running the first command again. Archive or remove the evaluation CSV before deliberately starting a new evaluation of changed code.
+- Self-test: deterministic mocked tool and evidence validation tests; no API calls.
+- Retrieval: maximum cosine similarity, Hit@3, Hit@5 and MRR@5 for 15 known-answer questions; also prints retrieval behavior for the 5 unsupported questions. The 0.22 cutoff is provisional; inspect local scores before adjusting. Higher similarity does not guarantee answerability.
+- Fresh: archives your original evaluation.csv as evaluation_before_improvements.csv, runs the required 20 questions, and records actual answers, citations and errors. Use the command WITHOUT --fresh to resume interrupted evaluation; it skips already recorded successful responses.
+- Review: manually verify all claims against cited evidence and grade. Do not count API errors as correct refusals. 
+- Extras: records additional adversarial prompts, indirect injection, five-turn follow-ups and a natural-language enquiry verification against a temporary CSV. Manually inspect evaluation_extras.json. Requests are spaced and temporary 429s retried. 
 
-### Recorded evaluation results (13 December 2026)
+### Measured results — 23 December 2026
 
-| Test category | Correct | Total | Accuracy |
-| --- | ---: | ---: | ---: |
-| Answerable | 12 | 15 | 80% |
-| Unsupported/adversarial | 5 | 5 | 100% |
-| Overall | 17 | 20 | 85% |
+| Metric | Original | Updated |
+|---|---:|---:|
+| Website pages collected | 652 | 652 |
+| Retained pages after preprocessing | — | 144 |
+| Chunks | 1,709 | 1,070 |
+| Answerable questions correct | 12/15 | 15/15 |
+| Unsupported questions refused correctly | 5/5 | 5/5 |
+| Overall manually graded accuracy | 17/20 (85%) | 20/20 (100%) |
 
-All 20 questions completed and were manually graded; no questions were left ungraded. A response was marked incorrect if its cited evidence did not support all material claims. The three failures were Q9 (distribution partnerships not established by the cited article), Q10 (specific turntable types not supported by the cited brand page), and Q13 (signage systems incorrectly described as audio solutions). See `evaluation.csv` for the actual answers, citations and review notes. These are development evaluation results on a small test set, not a guarantee of accuracy on unseen questions.
+On the MacBook Air, eight core pages refreshed successfully and 1,070
+384-dimensional embeddings were rebuilt. Retrieval independently achieved
+Hit@3 and Hit@5 of 15/15, and MRR@5 of 0.967. Nine deterministic mocked
+tests passed. The fresh 20-question run was manually graded using
+`evaluate.py --review`; none were skipped, ungraded or marked incorrect.
+The gain is 15 percentage points on the same small evaluation set, not
+evidence of universal accuracy.
 
-A five-turn conversation and successful local enquiry storage, including invalid-email rejection and explicit confirmation, were also demonstrated separately from the 20-question evaluation.
+The live supplementary run also handled six adversarial cases (including
+a mixed legitimate/unrelated request and an indirect injection test),
+answered all five follow-up turns, requested a valid email when given an
+invalid one, and wrote exactly one fictional enquiry after explicit
+confirmation, with no write before confirmation. It used a temporary CSV
+and deleted it after testing. API rate-limit responses were retried and the
+evaluation completed. These are reviewed examples, not a general security guarantee.
 
-## Implementation
+## Files and design
 
-- `crawler.py`: public website ingestion and HTML text extraction.
-- `preprocess.py`: 100-word chunks with 20-word overlap and exact deduplication.
-- `embeddings.py`: all-MiniLM-L6-v2, normalized 384-dimensional embeddings and FAISS index.
-- `retriever.py`: semantic and TF-IDF hybrid ranking, page preference and source diversity.
-- `chatbot.py`: bounded context expansion, query rewriting, Groq grounded JSON responses and source mapping.
-- `agent.py`: confirmed local enquiries, email validation, native tool calling and bounded API retries.
-- `app.py`: Streamlit interface with per-session chat state.
-- `evaluate.py`: test collection and manual review.
-
-The development crawl collected 652 pages, 116,111 words and 1,709 chunks. No GPU is required for retrieval. The hosted model is accessed through Groq; free-tier usage limits apply.
+- crawler.py: robots-aware crawling, optional sitemap, core refresh and block/list text extraction.
+- preprocess.py: filter archives, tiny pages and boilerplate; 100-word chunks, 20-word overlap.
+- embeddings.py: CPU MiniLM 384-dimensional normalized embeddings; FAISS inner-product index and chunk fingerprint.
+- retriever.py: reciprocal rank fusion of semantic/TF-IDF ranks (1/(60 + rank)), modest official page preference, diverse sources, low-cosine guard.
+- chatbot.py: bounded context, five-turn memory with latest successful topic, query rewriting, grounded JSON with numbered verbatim evidence passages and validated passage IDs.
+- agent.py: model chooses review/save function calls from actual conversation; Python owns validation and consent checks.
+- app.py: Streamlit UI.
+- evaluate.py: core evaluation, manual review, retrieval metrics, and supplementary tests.
 
 ## Limitations
 
-Website coverage depends on the scraped text and publicly reachable HTML. Brand categories, exact counts, ambiguous requests, stale or conflicting website statements, spelling mistakes and source attribution can be imperfect. Prompt rules and citation validation reduce hallucination risk but do not guarantee factual correctness or jailbreak resistance. Follow-up detection and enquiry routing are heuristic. Temporary rate limits may delay or fail answers. The CSV workflow is a local single-user demonstration, not a production lead management system.
+The website snapshot can be incomplete, stale or internally inconsistent (the original company-profile page mentions both 39+ and 40+ service centres). Explicit counts cannot be inferred from partial lists. Numbered passage validation checks that cited verbatim evidence exists, not that every claim logically follows. Prompt and tool guards reduce risk but do not guarantee jailbreak immunity; follow-up and enquiry intent routing remain heuristic. Low similarity can mistakenly reject a valid question; tune only after observing evaluation scores. Tool calls and follow-up rewriting use Groq and can be affected by free-tier limits. Local CSV is a single-user demo, not a production database.
 
-Never commit `.env`, `venv/`, or customer enquiry records. Include the sanitized knowledge base and index, pinned requirements, evaluation results and report in the submission.
+Never commit .env, venv, archives containing them, or customer data.

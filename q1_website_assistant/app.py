@@ -141,8 +141,8 @@ with st.sidebar:
             suggested_prompt = "I want to register an enquiry."
 
     st.caption(
-        "Demo enquiries are saved locally and are not "
-        "sent to Alphatec."
+        "Use fictional details only. Messages are processed by Groq; "
+        "confirmed enquiries are saved locally, not sent to Alphatec."
     )
 
     st.divider()

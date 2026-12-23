@@ -1,0 +1,133 @@
+{
+  "selected": {
+    "model": "Ridge",
+    "features": "centered",
+    "mean_mae": 4.270582485198974,
+    "std_mae": 0.108588640460397,
+    "alpha": 500.0
+  },
+  "validation": [
+    {
+      "model": "Ridge",
+      "features": "raw",
+      "mean_mae": 4.513346576690674,
+      "std_mae": 0.16169634259094445,
+      "alpha": 1.0
+    },
+    {
+      "model": "Ridge",
+      "features": "raw",
+      "mean_mae": 4.389433765411377,
+      "std_mae": 0.1546902755282714,
+      "alpha": 10.0
+    },
+    {
+      "model": "Ridge",
+      "features": "raw",
+      "mean_mae": 4.221393585205078,
+      "std_mae": 0.11895668453957302,
+      "alpha": 100.0
+    },
+    {
+      "model": "Ridge",
+      "features": "raw",
+      "mean_mae": 4.259529304504395,
+      "std_mae": 0.09917208683528231,
+      "alpha": 500.0
+    },
+    {
+      "model": "Ridge",
+      "features": "raw",
+      "mean_mae": 4.399131393432617,
+      "std_mae": 0.07391151074605161,
+      "alpha": 1000.0
+    },
+    {
+      "model": "Ridge",
+      "features": "centered",
+      "mean_mae": 4.575275325775147,
+      "std_mae": 0.13208028733582913,
+      "alpha": 1.0
+    },
+    {
+      "model": "Ridge",
+      "features": "centered",
+      "mean_mae": 4.505328369140625,
+      "std_mae": 0.12817589584226796,
+      "alpha": 10.0
+    },
+    {
+      "model": "Ridge",
+      "features": "centered",
+      "mean_mae": 4.328899192810058,
+      "std_mae": 0.11101281492647154,
+      "alpha": 100.0
+    },
+    {
+      "model": "Ridge",
+      "features": "centered",
+      "mean_mae": 4.270582485198974,
+      "std_mae": 0.108588640460397,
+      "alpha": 500.0
+    },
+    {
+      "model": "Ridge",
+      "features": "centered",
+      "mean_mae": 4.3274720191955565,
+      "std_mae": 0.09774883099031734,
+      "alpha": 1000.0
+    },
+    {
+      "model": "Ridge",
+      "features": "centered_diff",
+      "mean_mae": 4.585515308380127,
+      "std_mae": 0.13243929581875585,
+      "alpha": 1.0
+    },
+    {
+      "model": "Ridge",
+      "features": "centered_diff",
+      "mean_mae": 4.577153587341309,
+      "std_mae": 0.13220031452985964,
+      "alpha": 10.0
+    },
+    {
+      "model": "Ridge",
+      "features": "centered_diff",
+      "mean_mae": 4.5080492973327635,
+      "std_mae": 0.13066679438934606,
+      "alpha": 100.0
+    },
+    {
+      "model": "Ridge",
+      "features": "centered_diff",
+      "mean_mae": 4.363702583312988,
+      "std_mae": 0.1217297222234379,
+      "alpha": 500.0
+    },
+    {
+      "model": "Ridge",
+      "features": "centered_diff",
+      "mean_mae": 4.319027519226074,
+      "std_mae": 0.11210787863492548,
+      "alpha": 1000.0
+    },
+    {
+      "model": "Random Forest",
+      "features": "centered",
+      "mean_mae": 4.960039345100421,
+      "std_mae": 0.05601076637798001
+    },
+    {
+      "model": "MLP",
+      "features": "centered",
+      "mean_mae": 4.960906314849853,
+      "std_mae": 0.15871457021109198
+    }
+  ],
+  "training_seconds": 14.79532470900449,
+  "train_examples": 3000,
+  "artist_groups": 48,
+  "folds": 5,
+  "note": "Raw features are the baseline; only centered features are deployed."
+}

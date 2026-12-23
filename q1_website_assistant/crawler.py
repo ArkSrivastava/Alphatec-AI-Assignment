@@ -9,12 +9,15 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 from bs4 import BeautifulSoup
 from protego import Protego
+from preprocess import CORE_PAGES, is_archive
+import xml.etree.ElementTree as ET
 
 
 BASE_URL = "https://www.alphatec.co.in/"
 DOMAIN = "www.alphatec.co.in"
 USER_AGENT = "AlphatecAssignmentBot"
-OUTPUT_FILE = Path("data/pages.json")
+BASE_DIR = Path(__file__).resolve().parent
+OUTPUT_FILE = BASE_DIR / "data/pages.json"
 
 
 def clean_url(url):
@@ -28,7 +31,7 @@ def clean_url(url):
     path = parsed.path or "/"
 
     # Skip WordPress internal resources
-    if path.startswith(("/wp-admin", "/wp-json", "/wp-content")):
+    if is_archive(url) or path.startswith(("/wp-admin", "/wp-json", "/wp-content")):
         return None
 
     # Skip query-based URLs during the initial crawl
@@ -75,15 +78,47 @@ def extract_text(soup):
 
     content = soup.find("main") or soup.body or soup
 
-    for tag in content.select(
-        "script, style, noscript, nav, iframe, form"
-    ):
+    for tag in content.select("script, style, noscript, nav, iframe, form, header, footer, aside"):
         tag.decompose()
 
-    return " ".join(content.get_text(" ", strip=True).split())
+    # Inline elements stay together; block/list boundaries become separate lines.
+    for tag in content.find_all(["p", "li", "h1", "h2", "h3", "h4", "h5", "h6", "div", "br", "tr"]):
+        tag.insert_before("\n")
+        tag.append("\n")
+    return "\n".join(line for raw in content.get_text(" ", strip=False).splitlines()
+                     if (line := " ".join(raw.split())))
 
 
-def crawl_website(max_pages=0):
+def sitemap_seeds(session, robots, delay):
+    """Optional same-site sitemap discovery, subject to robots and rate limits."""
+    pending = deque(getattr(robots, "sitemaps", []))
+    visited, pages = set(), []
+    while pending and len(visited) < 20:
+        url = pending.popleft()
+        parsed = urlsplit(url)
+        if (url in visited or parsed.scheme != "https" or parsed.netloc != DOMAIN
+                or not robots.can_fetch(url, USER_AGENT)):
+            continue
+        visited.add(url)
+        time.sleep(delay)
+        try:
+            response = session.get(url, timeout=20, allow_redirects=False)
+            if response.status_code in (429, 503):
+                raise RuntimeError("Sitemap requests rate-limited; try later.")
+            if response.status_code != 200:
+                continue
+            root = ET.fromstring(response.content)
+            locations = [node.text.strip() for node in root.findall(".//{*}loc") if node.text]
+            if root.tag.endswith("sitemapindex"):
+                pending.extend(locations)
+            else:
+                pages.extend(target for item in locations if (target := clean_url(item)))
+        except (requests.RequestException, ET.ParseError):
+            continue
+    return list(dict.fromkeys(pages))
+
+
+def crawl_website(max_pages=0, refresh_core=False, use_sitemap=False):
     """Discover pages using BFS and collect their content."""
 
     session = requests.Session()
@@ -99,7 +134,13 @@ def crawl_website(max_pages=0):
     if rate and rate.requests > 0:
         delay = max(delay, rate.seconds / rate.requests)
 
-    queue = deque([BASE_URL])
+    if refresh_core:
+        if not OUTPUT_FILE.exists():
+            raise RuntimeError("Run a full initial crawl before refreshing core pages.")
+        queue = deque(BASE_URL.rstrip("/") + path for path in sorted(CORE_PAGES))
+    else:
+        seeds = sitemap_seeds(session, robots, delay) if use_sitemap else []
+        queue = deque(dict.fromkeys([BASE_URL] + seeds))
     visited = set()
     pages = []
     attempts = 0
@@ -161,7 +202,7 @@ def crawl_website(max_pages=0):
                 absolute_url = urljoin(url, link["href"])
                 internal_url = clean_url(absolute_url)
 
-                if internal_url and internal_url not in visited:
+                if not refresh_core and internal_url and internal_url not in visited:
                     queue.append(internal_url)
 
             title = soup.title.get_text(
@@ -186,6 +227,13 @@ def crawl_website(max_pages=0):
 
     if not pages:
         raise RuntimeError("No website pages were collected.")
+
+    if refresh_core:
+        # Preserve old snapshots when a refresh fails; replace successful pages.
+        previous = json.loads(OUTPUT_FILE.read_text(encoding="utf-8"))
+        merged = {page["url"]: page for page in previous}
+        merged.update({page["url"]: page for page in pages})
+        pages = list(merged.values())
 
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
 
@@ -215,6 +263,9 @@ if __name__ == "__main__":
         help="Maximum page requests; 0 means no limit"
     )
 
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--refresh-core", action="store_true", help="Refresh only key pages; keep the other snapshot pages.")
+    mode.add_argument("--sitemap", action="store_true", help="Seed a full crawl from robots.txt sitemaps.")
     args = parser.parse_args()
 
-    crawl_website(args.max_pages)
+    crawl_website(args.max_pages, args.refresh_core, args.sitemap)
