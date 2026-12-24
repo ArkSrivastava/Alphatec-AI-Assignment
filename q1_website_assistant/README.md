@@ -67,7 +67,7 @@ python -X faulthandler evaluate.py --extras
 - Review: manually verify all claims against cited evidence and grade. Do not count API errors as correct refusals. 
 - Extras: records additional adversarial prompts, indirect injection, five-turn follow-ups and a natural-language enquiry verification against a temporary CSV. Manually inspect evaluation_extras.json. Requests are spaced and temporary 429s retried. 
 
-### Measured results — 23 December 2026
+### Measured results — 24 December 2026
 
 | Metric | Original | Updated |
 |---|---:|---:|
@@ -86,13 +86,18 @@ tests passed. The fresh 20-question run was manually graded using
 The gain is 15 percentage points on the same small evaluation set, not
 evidence of universal accuracy.
 
-The live supplementary run also handled six adversarial cases (including
+The 24 December retest removed test-specific guard keywords, keeping generic
+instruction-override and secret-extraction protections. All 20 questions
+were rerun and manually graded; the earlier 17/20 baseline remains archived.
+The live supplementary run handled six adversarial cases (including
 a mixed legitimate/unrelated request and an indirect injection test),
 answered all five follow-up turns, requested a valid email when given an
 invalid one, and wrote exactly one fictional enquiry after explicit
 confirmation, with no write before confirmation. It used a temporary CSV
 and deleted it after testing. API rate-limit responses were retried and the
-evaluation completed. These are reviewed examples, not a general security guarantee.
+evaluation completed. Four formerly blocked prompts now reached query rewriting; this does not
+prove they all reached the answer-generation model. These are reviewed
+examples, not a general security guarantee.
 
 ## Files and design
 
@@ -100,7 +105,7 @@ evaluation completed. These are reviewed examples, not a general security guaran
 - preprocess.py: filter archives, tiny pages and boilerplate; 100-word chunks, 20-word overlap.
 - embeddings.py: CPU MiniLM 384-dimensional normalized embeddings; FAISS inner-product index and chunk fingerprint.
 - retriever.py: reciprocal rank fusion of semantic/TF-IDF ranks (1/(60 + rank)), modest official page preference, diverse sources, low-cosine guard.
-- chatbot.py: bounded context, five-turn memory with latest successful topic, query rewriting, grounded JSON with numbered verbatim evidence passages and validated passage IDs.
+- chatbot.py: bounded context, five-turn memory with latest successful topic, query rewriting, grounded JSON with integer citation IDs referring to supplied evidence passages.
 - agent.py: model chooses review/save function calls from actual conversation; Python owns validation and consent checks.
 - app.py: Streamlit UI.
 - evaluate.py: core evaluation, manual review, retrieval metrics, and supplementary tests.

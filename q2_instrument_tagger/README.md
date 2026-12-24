@@ -166,3 +166,13 @@ All five unit tests passed.
 ## Author
 
 Ark Srivastava
+
+## Runnable demonstration sample
+
+samples/demo.wav is an existing locally available excerpt of **Mirin Dajo** by Zoliborz (Freetzan track 148096), CC BY 4.0 according to the Q3 source manifest. Original source: http://freemusicarchive.org/music/Zoliborz/Mirin_Dajo/01_Mirin_Dajo . License: https://creativecommons.org/licenses/by/4.0/ . Prepared as a WAV for the assignment; copied from the Q3 held-out source. This is an inference example, not scored Q2 ground truth.
+
+`python tag.py samples/demo.wav --plot outputs/demo_sample.png`
+
+## Artifact availability and licensing
+
+The submitted experiment uses the combined OpenMIC-2018 and IRMAS dataset, not the legacy MTG-Jamendo option. OpenMIC is CC BY 4.0; IRMAS is CC BY-NC-SA 4.0 (https://zenodo.org/records/1290750). No raw dataset recordings are published. The mixed-source classifier and evaluation embeddings are local artifacts unless redistribution permissions are confirmed. To reproduce, use the committed manifest and the permitted source clips, extract embeddings (extract_embeddings.py), train (train.py), then run evaluate.py and tag.py. See the setup and dataset steps above. With already-generated models/classifiers.joblib, models/thresholds.json and data/embeddings_eval.npz, evaluation runs without raw audio or retraining. A fresh clone without those artifacts requires data acquisition and training; the under-15-minute fresh-clone target has not been verified.

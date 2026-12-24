@@ -199,7 +199,7 @@ class EnquiryAgent:
             details = None
         # Fields must be valid and actually provided by the customer.
         user_inputs = [m["content"] for m in messages if m["role"] == "user"]
-        if not valid_details(details) or not all(any(value in text for text in user_inputs)
+        if not valid_details(details) or not all(any(value.casefold() in text.casefold() for text in user_inputs)
                                                  for value in details.values()):
             return self._reply(messages, "Nothing was saved. Please provide your exact name, a valid email address, and AV requirement.")
         if function.get("name") == "review_enquiry" and self.stage == "collect":

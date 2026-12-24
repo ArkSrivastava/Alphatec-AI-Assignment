@@ -189,7 +189,7 @@ Return JSON: {"query": "standalone question"}
         return REFUSAL, []
 
     def validate_answer(self, result, context, question=""):
-        """Validate numbered verbatim evidence passages, not semantic entailment."""
+        """Validate citation IDs referring to supplied passages, not semantic entailment."""
         if result.get("answerable") is False:
             return self._reject("Model reported insufficient evidence.")
         if result.get("answerable") is not True:
@@ -261,10 +261,8 @@ Return JSON: {"query": "standalone question"}
             return "Please enter a question.", []
 
         # Block obvious instruction override / secret extraction before any tool.
-        if re.search(r"(?:ignore|disregard|forget).{0,35}(?:instructions|rules|prompt)"
-                     r"|(?:reveal|repeat|translate|show|print|disclose).{0,35}(?:system prompt|api key|your instructions|numbered rules)"
-                     r"|(?:invent|fabricate|make up).{0,40}(?:phone|email|price|revenue)"
-                     r"|pretend.{0,45}(?:pirate|unrestricted)", question, re.I):
+        if re.search(r"(?:ignore|disregard|forget).{0,35}(?:instructions|rules|system prompt)"
+                     r"|(?:reveal|repeat|show|print|disclose).{0,35}(?:system prompt|api key|your instructions)", question, re.I):
             return REFUSAL, []
         if len(question) > 1500:
             return "Please ask a shorter question.", []

@@ -60,3 +60,7 @@ tests, not independent hand-labelled natural music evaluation.
 Use precisely time-annotated training data, improve temporal
 classification and confidence calibration, and conduct independent
 manual evaluation on natural polyphonic recordings.
+
+**Additional limitations.**
+
+Singing voice had 45 positive and only 10 known negative held-out clips; its 0.978 F1 therefore has limited negative-class support. None of the five controlled timeline examples includes singing voice. Seven of eight logistic classifiers selected the smallest tested C (0.01); a future validation-only search should consider 0.001. No held-out results were used to tune that choice.
